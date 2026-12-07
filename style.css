@@ -881,3 +881,12 @@ summary { padding: 1rem 1.15rem; cursor: pointer; font-family: var(--font-displa
 @media (min-width: 641px) and (max-width: 1279px) {
   .container { width: min(calc(100% - 5.5rem), var(--content)); }
 }
+
+/* 2026-12-07 (2) — "왼쪽으로 밀리고 가운데가 아니다"
+   ① 소제목 없는 paper-section: 2열 격자에서 본문이 왼쪽 좁은 소제목 칸(약 300px)에 끼고
+      오른쪽 넓은 칸이 비었다 → 두 칸을 합쳐 가운데(최대 900px)에 둔다.
+   ② 폭 제한(.narrow 760px) 상자가 1180 컨테이너 왼쪽에 붙어 오른쪽이 비었다 → 가운데.
+   ③ 논문 목록(960px)도 같은 이유로 왼쪽에 쏠렸다 → 컨테이너 폭을 쓴다. */
+.research-paper .paper-section > :only-child { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 900px; }
+.container > .narrow, .container > .panel.narrow { margin-inline: auto; }
+.pub-group { max-width: none; }
