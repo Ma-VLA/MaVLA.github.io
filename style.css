@@ -177,6 +177,9 @@ code, pre, kbd, samp, .mono, .code-line {
    wrapping, so they are dropped here; the stage labels already read as a sequence. */
 .research-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .8rem; align-items: stretch; }
 .research-flow > .research-arrow { display: none; }
+/* 2026-12-07 — 카드가 5장인데 auto-fit 이 4열을 만들어 Stage 3 혼자 아랫줄에 떨어졌다 */
+@media (min-width: 1200px) { .research-flow { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 981px) and (max-width: 1199px) { .research-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .research-node { min-height: 15rem; padding: 1.5rem; border-top: 3px solid var(--primary); border-bottom: 1px solid var(--line); background: var(--surface); }
 .research-node.transition { border-top-color: var(--amber); }
 .research-node.operational { border-top-color: var(--blue); }
@@ -266,11 +269,12 @@ pre { overflow-x: auto; }
 .figure-card p { margin: 0; color: var(--muted); }
 .figure-note { display: block; margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--line); color: var(--amber); font-size: .78rem; font-weight: 700; }
 
-.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-.metrics.four { grid-template-columns: repeat(4, 1fr); }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.metrics.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .metric { padding: 1.4rem; border-top: 4px solid var(--primary); background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
 .metric strong { display: block; margin-bottom: .3rem; font-family: var(--font-display); font-size: clamp(2.25rem, 5vw, 4.2rem); line-height: 1; letter-spacing: -.05em; }
-.metric span { color: var(--muted); }
+.metric span { color: var(--muted); overflow-wrap: break-word; }
+.metric strong { overflow-wrap: anywhere; }
 .metric small { display: block; margin-top: .7rem; color: var(--primary); font-weight: 800; }
 
 .demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
@@ -366,6 +370,24 @@ pre { overflow-x: auto; }
 .diagram-shell .mermaid { min-width: 1240px; margin: 0; }
 .diagram-shell.e6-diagram .mermaid { min-width: 1380px; }
 .diagram-shell svg { max-width: none !important; }
+/* 2026-12-07 — mermaid 그림을 1240px 틀에 고정했더니 세로형 흐름도가 틀 가운데(오른쪽)에 그려져
+   태블릿에서 첫 화면이 빈칸이고 글자가 오른쪽 끝에서 잘렸다. 데스크톱·태블릿은 틀 폭에 맞추고,
+   모바일에서만 최소 폭을 두어 가로로 민다. */
+@media (min-width: 761px) {
+  .diagram-shell .mermaid, .diagram-shell.e6-diagram .mermaid { min-width: 0; }
+  .diagram-shell .mermaid svg { max-width: 100% !important; height: auto; margin-inline: auto; display: block; }
+}
+@media (max-width: 760px) {
+  .diagram-shell .mermaid, .diagram-shell.e6-diagram .mermaid { min-width: 720px; }
+}
+/* 1024 영어에서 로고가 'Ma-/VLA' 로 쪼개지고 메뉴가 두 줄로 밀렸다 */
+.brand { white-space: nowrap; flex-shrink: 0; }
+@media (min-width: 981px) and (max-width: 1199px) {
+  .primary-nav { flex-wrap: nowrap; }
+  .primary-nav > a { padding: .5rem .45rem; font-size: .84rem; white-space: nowrap; }
+}
+/* 4칸 지표의 큰 숫자가 좁은 칸에서 '68.3 / %' 로 꺾였다 */
+.metrics.four .metric strong { font-size: clamp(2rem, 3.4vw, 4.2rem); white-space: nowrap; overflow-wrap: normal; }
 .caption { margin: .8rem .25rem 0; color: var(--muted); font-size: .82rem; }
 .reference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .reference-card { min-width: 0; padding: 1.4rem; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
@@ -482,7 +504,7 @@ summary { padding: 1rem 1.15rem; cursor: pointer; font-family: var(--font-displa
   .featured-project { grid-template-columns: 1fr; }
   .hero-media { max-width: 720px; }
   .lineage { grid-template-columns: repeat(2, 1fr); }
-  .metrics.four { grid-template-columns: repeat(2, 1fr); }
+  .metrics.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lineage-card::after { display: none; }
   .card-grid.three { grid-template-columns: repeat(2, 1fr); }
   .figure-grid, .comparison { grid-template-columns: 1fr; }
@@ -777,7 +799,33 @@ summary { padding: 1rem 1.15rem; cursor: pointer; font-family: var(--font-displa
 }
 .pub-body h3 a { color: inherit; }
 .pub-body h3 a:hover { color: var(--primary); }
-@media (max-width: 680px) { main td, main th { overflow-wrap: anywhere; } }
+/* ── 2026-12-07 가독성 수정 ──
+   모바일 표: 예전에는 셀 안에서 아무 데서나 끊게 해서(overflow-wrap:anywhere) 가로 넘침을 0 으로
+   만들었는데, 그 대가로 'runtime'·'848'·해시가 한 글자씩 세로로 쪼개졌다. 이제 표는 최소 폭을
+   갖고 .table-scroll 안에서만 가로로 밀린다(페이지는 여전히 안 밀린다). 끊기는 낱말 단위로. */
+@media (max-width: 680px) {
+  .table-scroll > table { min-width: 36rem; }
+  main td, main th { word-break: keep-all; overflow-wrap: break-word; }
+  main td code { overflow-wrap: anywhere; }
+}
+.table-scroll, .vz-scroll { -webkit-overflow-scrolling: touch; }
+/* 그림 속 설명문(.vz-note)은 script.js 가 SVG 밖 캡션으로 꺼낸다 — SVG 글자는 줄바꿈을 못 해서
+   영어로 바꾸면 오른쪽이 잘렸다. */
+.vz-caption { margin: .55rem .2rem 0; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+.vz-caption + .vz-caption { margin-top: .2rem; }
+/* 모바일 그림: 1000 폭 viewBox 를 390 에 욱여넣으면 11px 글자가 4px 이 된다. 최소 폭을 주고
+   그림만 가로로 밀리게 한다. */
+@media (max-width: 760px) {
+  .vz-scroll { overflow-x: auto; border-radius: var(--radius-sm); }
+  .vz-scroll > svg { min-width: 760px; }
+  .vz-scroll-hint { display: block; margin: .35rem .2rem 0; color: var(--muted); font-size: .74rem; }
+}
+@media (min-width: 761px) { .vz-scroll-hint { display: none; } }
+/* 알약 모양 라벨이 두 줄이 되면 레몬 모양이 된다 */
+.button { white-space: nowrap; }
+@media (max-width: 480px) { .button { white-space: normal; text-align: center; } }
+.status-pill { line-height: 1.4; }
+@media (max-width: 760px) { .status-pill { border-radius: .9rem; } }
 
 /* ===== Research hub (2026-12-02) ===== */
 .hub-map { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -827,3 +875,9 @@ summary { padding: 1rem 1.15rem; cursor: pointer; font-family: var(--font-displa
 .glance-note { margin-bottom: 1rem; padding: .9rem 1.1rem; border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--line)); border-radius: .8rem; background: color-mix(in srgb, var(--amber) 9%, var(--surface)); }
 .glance-note p { margin: 0; font-size: .92rem; }
 @media (max-width: 860px) { .glance { grid-template-columns: 1fr; padding: 1.2rem; } }
+
+/* 2026-12-07 — 태블릿 폭(641~1279px)에서 오른쪽 세로 '목차' 탭이 본문 오른쪽 끝 글자를 덮었다.
+   탭 폭만큼 양쪽 여백을 넓힌다. 640 이하에서는 탭이 숨으므로 해당 없음. */
+@media (min-width: 641px) and (max-width: 1279px) {
+  .container { width: min(calc(100% - 5.5rem), var(--content)); }
+}

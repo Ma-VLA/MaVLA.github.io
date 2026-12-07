@@ -51,6 +51,48 @@
   let language = localStorage.getItem('flowbridge-language') || 'en';
   let theme = localStorage.getItem('ma-vla-theme') || 'light';
 
+  /* 2026-12-07 — 그림 속 설명문을 SVG 밖으로 꺼낸다.
+     SVG <text> 는 줄바꿈을 못 해서 긴 문장(.vz-note)이 언어를 바꾸면 그림 오른쪽에서 잘렸다.
+     HTML 캡션으로 옮기면 폭에 맞춰 줄이 바뀌고, data-en/data-ko 를 그대로 들고 가므로
+     아래 applyLanguage 가 캡션에도 걸린다. 설명문이 그림 맨 아래에 있었으면 그 자리만큼
+     viewBox 를 줄여 빈칸이 남지 않게 한다. 모바일에서는 그림을 가로 스크롤 틀에 넣는다. */
+  document.querySelectorAll('main svg.vz, main svg.lineage').forEach((svg) => {
+    const notes = [...svg.querySelectorAll('text.vz-note')];
+    const host = document.createElement('div');
+    host.className = 'vz-scroll';
+    svg.parentNode.insertBefore(host, svg);
+    host.appendChild(svg);
+    let after = host;
+    const hint = document.createElement('span');
+    hint.className = 'vz-scroll-hint';
+    hint.dataset.en = '← swipe the figure sideways →';
+    hint.dataset.ko = '← 그림을 옆으로 밀어 보세요 →';
+    hint.textContent = hint.dataset.en;
+    host.after(hint);
+    after = hint;
+    if (!notes.length) return;
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const noteTop = Math.min(...notes.map((n) => parseFloat(n.getAttribute('y')) - 14));
+    notes.forEach((note) => {
+      const p = document.createElement('p');
+      p.className = 'vz-caption';
+      if (note.dataset.en && note.dataset.ko) { p.dataset.en = note.dataset.en; p.dataset.ko = note.dataset.ko; }
+      p.textContent = note.textContent;
+      after.after(p);
+      after = p;
+      note.remove();
+    });
+    if (vb && vb.height) {
+      // 설명문 위쪽에 다른 요소가 없을 때만 자른다 (선·글자가 아래에 남아 있으면 그대로 둔다).
+      const below = [...svg.querySelectorAll('text, rect, circle, path, polyline, polygon')]
+        .some((el) => { const y = parseFloat(el.getAttribute('y') ?? el.getAttribute('cy') ?? 'NaN'); return y > noteTop + 4; });
+      if (!below) {
+        const h = Math.max(noteTop + 6 - vb.y, vb.height * 0.5);
+        svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.width} ${h}`);
+      }
+    }
+  });
+
   const applyLanguage = () => {
     root.lang = language === 'ko' ? 'ko' : 'en';
     document.querySelectorAll('[data-en][data-ko]').forEach((element) => {

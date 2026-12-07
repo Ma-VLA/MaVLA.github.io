@@ -3,7 +3,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>E6 Policy Design and Technical Analysis — Ma-VLA</title><meta name="description" content="Technical analysis of the action contract, dataset structure, runtime design, and representative v23 E6 system.">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><link rel="stylesheet" href="/style.css?v=20261202b"><script src="/script.js?v=20261202b" defer></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin><link rel="stylesheet" href="/style.css?v=20261207a"><script src="/script.js?v=20261207a" defer></script>
 </head><body>
   <header class="site-header"><div class="container nav-shell"><a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 16c3.5 0 3.5-8 7-8s3.5 8 7 8"/><path d="M4 8c3.5 0 3.5 8 7 8s3.5-8 7-8"/></svg></span><span>Ma-VLA</span></a><nav class="primary-nav"></nav></div></header>
   <main>
@@ -14,7 +14,7 @@
     <section id="executive-finding" class="section alt"><div class="container research-paper">
       <div class="paper-section"><h2 data-en="Stage 1 technical analysis" data-ko="Stage 1 기술 분석">Stage 1 technical analysis</h2><div><p data-en="The report documents the action contract, dataset structure, runtime design, and design corrections behind the representative E6 system." data-ko="이 보고서는 대표 E6 시스템의 액션 계약, 데이터 구조, 실행 설계와 설계 수정 사항을 정리합니다.">The report documents the action contract, dataset structure, runtime design, and design corrections behind the representative E6 system.</p></div></div>
       <div class="paper-section"><h2 data-en="Executive finding" data-ko="핵심 결론">Executive finding</h2><div><p data-en="Across 26 versions, final training losses clustered near 0.01 but did not predict reported physical behavior. Dataset contamination, action-contract mismatch, gripper representation, visual-layer selection, and inference-runtime corrections were more decisive in the retained chronology." data-ko="26개 버전의 최종 학습 손실은 약 0.01에 모였지만 보고된 물리 행동을 예측하지 못했습니다. 보존된 연구 기록에서는 데이터 오염, 액션 계약 불일치, 그리퍼 표현, 비전 레이어 선택, 추론 실행 수정이 더 결정적이었습니다.">Final training loss did not predict the reported real-world behavior across the 26-version history.</p><p><strong data-en="Representative decision:" data-ko="대표 결정:">Representative decision:</strong> v23 · SigLIP blocks 18–26 · action-expert LoRA · 20,000 steps.</p></div></div>
-      <div class="paper-section"><h2 data-en="Action contract verification" data-ko="액션 계약 검증">Action contract verification</h2><div><table class="flat-table"><thead><tr><th>Component</th><th>Representation</th><th>v16 dataset check</th></tr></thead><tbody><tr><td>Joint 1–6</td><td><code>state[t+1] − state[t]</code></td><td>RMSE against delta: 0.0000</td></tr><tr><td>Suction</td><td>Absolute binary <code>{0,1}</code></td><td>RMSE against next absolute state: 0.0000</td></tr></tbody></table><p class="protocol-note" data-en="The joint values are frame-to-frame joint-position deltas in degrees. They are not labeled as velocity because no division by Δt is part of this verified contract." data-ko="관절 값은 degree 단위의 프레임 간 관절 위치 변화량입니다. 검증된 계약에 Δt로 나누는 과정이 없으므로 velocity로 표기하지 않습니다.">The joint values are frame-to-frame joint-position deltas, not velocity.</p></div></div>
+      <div class="paper-section"><h2 data-en="Action contract verification" data-ko="액션 계약 검증">Action contract verification</h2><div><div class="table-scroll"><table class="flat-table"><thead><tr><th>Component</th><th>Representation</th><th>v16 dataset check</th></tr></thead><tbody><tr><td>Joint 1–6</td><td><code>state[t+1] − state[t]</code></td><td>RMSE against delta: 0.0000</td></tr><tr><td>Suction</td><td>Absolute binary <code>{0,1}</code></td><td>RMSE against next absolute state: 0.0000</td></tr></tbody></table></div><p class="protocol-note" data-en="The joint values are frame-to-frame joint-position deltas in degrees. They are not labeled as velocity because no division by Δt is part of this verified contract." data-ko="관절 값은 degree 단위의 프레임 간 관절 위치 변화량입니다. 검증된 계약에 Δt로 나누는 과정이 없으므로 velocity로 표기하지 않습니다.">The joint values are frame-to-frame joint-position deltas, not velocity.</p></div></div>
     </div></section>
 <!-- ═══ OWNER: TRAINING-SERVER (RTX A5000) · DO NOT EDIT · 2026-08-07 ═══
      정책이 무엇을 입력으로 받는지. 위 executive-finding 은 우리 소유가 아니라
@@ -314,7 +314,7 @@
 <text class="vz-rowlbl" x="612" y="82" text-anchor="end">j1</text>
 <rect class="vz-track" x="622" y="70" width="338" height="14" rx="3"/>
 <rect class="vz-seg vz2" x="622" y="70" width="338" height="14" rx="3"><title>j1 · relative task weight 1.0000</title></rect>
-<text class="vz-flag" x="968" y="81">1.0000</text>
+<text class="vz-in" x="952" y="81" text-anchor="end">1.0000</text>
 <text class="vz-rowlbl" x="612" y="102" text-anchor="end">j3</text>
 <rect class="vz-track" x="622" y="90" width="338" height="14" rx="3"/>
 <rect class="vz-seg vz2 vz-dim" x="622" y="90" width="258.9" height="14" rx="3"><title>j3 · 0.7659</title></rect>
@@ -333,7 +333,7 @@
 <text class="vz-flag" x="634" y="161">0.0002</text>
 <text class="vz-rowlbl" x="612" y="182" text-anchor="end">j6</text>
 <rect class="vz-track" x="622" y="170" width="338" height="14" rx="3"/>
-<text class="vz-sub" x="628" y="181" data-en="0 — rotation about the tool axis moves neither the suction cup nor where it points" data-ko="0 — 툴 축 회전은 흡착컵의 위치도 방향도 바꾸지 않는다">0 — rotation about the tool axis moves nothing this task can feel</text>
+<text class="vz-sub" x="628" y="181" data-en="0 — tool-axis rotation moves neither the cup nor its aim" data-ko="0 — 툴 축 회전은 흡착컵의 위치도 방향도 바꾸지 않는다">0 — rotation about the tool axis moves nothing this task can feel</text>
 
 <line class="vz-grid" x1="16" y1="206" x2="984" y2="206"/>
 <text class="vz-note" x="16" y="228" data-en="j5 is first on the left and second to last on the right. The ordering survives measuring position alone (0.0001) and pointing direction alone (0.0033), so it does not depend on how the two are weighed against each other." data-ko="j5는 왼쪽에서 1위, 오른쪽에서 끝에서 두 번째입니다. 이 순서는 위치만 재도(0.0001) 방향만 재도(0.0033) 유지되므로, 둘을 어떤 비율로 저울질하는지에 의존하지 않습니다.">j5 is first on the left and second to last on the right; the ordering survives measuring position alone and direction alone.</text>
